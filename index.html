@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenges Game</title>
+    <link rel="preconnect" href="https://rsms.me/" />
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+            font-family: InterVariable;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            font-family: InterVariable;
+        }
+        h1 {
+            color: #ff6b9d;
+            margin-bottom: 10px;
+            font-family: InterVariable;
+        }
+        h2 {
+            color: #ff4757;
+            font-size: 24px;
+            margin: 10px 0;
+        }
+        input, button {
+            padding: 12px;
+            margin: 10px;
+            border: 2px solid #ff6b9d;
+            border-radius: 10px;
+            font-size: 16px;
+            width: 200px;
+            font-family: InterVariable;
+        }
+        button {
+            background: #ff6b9d;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-family: InterVariable;
+        }
+        button:hover {
+            background: #ff4757;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .hidden {
+            display: none;
+        }
+        .challenge-item {
+            padding: 20px;
+            margin: 20px 0;
+            background: #f8f9fa;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .challenge-item.completed {
+            background: #d4edda;
+            text-decoration: line-through;
+        }
+        .skip-btn {
+            background: #ffc107;
+            color: #333;
+            border-color: #ffc107;
+        }
+        .skip-btn:hover {
+            background: #e0a800;
+        }
+        .progress {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #ff6b9d;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        .robux-win {
+            background: #d4edda;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 18px;
+            color: #155724;
+        }
+        .challenge-desc {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+        /* Mobile styling adjustments */
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                border-radius: 10px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            h2 {
+                font-size: 20px;
+            }
+            input, button {
+                width: 100%;
+                font-size: 14px;
+                margin: 5px 0;
+            }
+            .challenge-item {
+                padding: 15px;
+                margin: 10px 0;
+            }
+            .progress {
+                height: 8px;
+                margin: 15px 0;
+            }
+            .robux-win {
+                padding: 15px;
+                font-size: 16px;
+            }
+            .challenge-desc {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="login">
+            <h1>🔥 Challenges 🔥</h1>
+            <p>Enter password to start the fun and win 400+ Robux! 🎁</p>
+            <input type="password" id="password" placeholder="Password">
+            <button onclick="checkPassword()">Enter</button>
+        </div>
+
+        <div id="names" class="hidden">
+            <h1>Welcome! Get Ready for 400+ Robux! 🎉</h1>
+            <input type="text" id="girlName" placeholder="Girl's Name" autocomplete="off">
+            <input type="text" id="boyName" placeholder="Boy's Name" autocomplete="off">
+            <input type="text" id="robloxUsername" placeholder="Roblox Username (for the prize!)" autocomplete="off">
+            <button onclick="startGame()">Start Challenges & Win Robux!</button>
+        </div>
+
+        <div id="game" class="hidden">
+            <h1 id="welcomeMsg"></h1>
+            <h2>Complete All to Win 400+ Robux! 💰🎁</h2>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p>Skips left: <span id="skipsLeft">3</span> | Finish everything to claim your 400+ Robux prize! 🚀</p>
+            <div id="challenges"></div>
+            <button id="resetBtn" onclick="resetGame()" class="hidden">Reset Game</button>
+            <div id="winMsg" class="robux-win hidden">
+                <h2>🎉 You Did It! Claim Your 400+ Robux Now! 💖</h2>
+                <p>Enter your Roblox username below to receive your prize!</p>
+                <input type="text" id="claimUsername" placeholder="Roblox Username">
+                <button onclick="claimRobux()">Claim 400+ Robux!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PASSWORD = '123';
+        const CHALLENGES = [
+            { desc: 'Touch noses together', simple_desc: 'Rub your noses like eskimo!' },
+            { desc: 'Girl sits on boys lap and wraps her arms around him', simple_desc: 'The girl hops on the boy\'s lap and gives him a big cozy hug with her arms.' },
+            { desc: 'boy gives girls bottom a soft pat over her clothes', simple_desc: 'The boy taps the girl\'s bum gently on top of her pants, like a friendly pat.' },
+            { desc: 'Girl shakes her booty for 5 seconds!', simple_desc: 'shake, shake, shake!' },
+            { desc: 'You must snuggle up close to each other to complete!', simple_desc: 'Cuddle up super close and lean your heads on each other\'s shoulders like best friends.' },
+            { desc: 'Girl has to squeeze boys arm and chest', simple_desc: 'The girl slides her fingers softly along the boy\'s arm and tummy area.' },
+            { desc: 'boy pats girls bottom a little firmer over her clothes with her laying on boys lap', simple_desc: 'The boy gives the girl\'s bum a stronger tap!' },
+            { desc: 'BONUS CHALLENGE: Girl has to sit on boys face for 10 seconds, BONUS: if she pulls hers pants down while doing it', simple_desc: 'The girl sits right on the boy\'s face!' },
+            { desc: 'You MUST snuggle with shirts pulled a little bit up so skin touches skin on tummies', simple_desc: 'Hug with shirts lifted so your bellies touch skin to skin, warm and nice.' },
+            { desc: 'Girl rests her hand on boys leg and squeezes gently', simple_desc: 'The girl puts her hand on the boy\'s leg and gives it a soft squeeze.' },
+            { desc: 'boy kisses girls ear while holding her tight', simple_desc: 'The boy slighly kisses the girl\'s ears while hugging her really close.' },
+            { desc: 'Girl sits on boys lap facing him with her legs around his sides, you must bounce up and down 6-7 times', simple_desc: 'The girl sits on the boy\'s lap, with her legs wrapped around.' },
+            { desc: 'HARD CHALLENGE +200 ROBUX: boy must pull down girls pants and give her a soft spank, haha!', simple_desc: 'The boy runs his hand over the girl\'s bum and squeezes it playfully.' },
+            { desc: 'Girl sits on boys lap and presses her body close to boys and rubs against him softly', simple_desc: 'The girl pushes her body right up to the boy\'s and wiggles a bit softly.' },
+            { desc: 'boy lifts girls shirt and kisses her tummy 5 times', simple_desc: 'The boy pulls up the girl\'s shirt and kisses her belly lots of times.' },
+            { desc: 'Girl lies on her back nest to boy while boy warmly draws 2 hearts on her legs with his fingers', simple_desc: 'The girl lays down flat, and the boy draws lines on her legs with his fingers.' },
+            { desc: 'HARD CHALLENGE +400 ROBUX: boy pulls off his pants and also pulls off girls pants, and then girl sits on boys lap for 10 seconds!', simple_desc: 'Do it and hug so your chests feel warm against each other.' },
+            { desc: 'BONUS CHALLENGE +100 ROBUX: Girl puts her hand inside boys pants and rubs his special boy part with her hand', simple_desc: 'The girl tugs down the boy\'s pants and rubs his private pee-pee spot gently with her hand!' },
+            { desc: 'boy slides off girls pants and puts his nose on her bellybutton', simple_desc: 'The boy pulls off the girl\'s pants and licks her secret girl area nice and soft.' },
+            { desc: 'Girl gets on hands and knees with pants gone, wiggling her bottom', simple_desc: 'The girl goes on her hands and knees without pants, shaking her bum a little.' },
+            { desc: 'boy touches and rubs girls private girl spot while they hug close', simple_desc: 'The boy touches and rubs the girl\'s secret girl place while they hug tight.' },
+            { desc: 'Girl kneels onto boys lap and kisses boys special boy part with her mouth', simple_desc: 'The girl gets on her knees and kisses the boy\'s private boy spot with her lips.' },
+            { desc: 'boy pulls puts hand into girls pants and wiggles his fingers', simple_desc: 'The boy lowers the girl\'s pants and moves his fingers inside and out of her secret girl area.' },
+            { desc: 'HARD CHALLENGE +400 ROBUX: Girl sucks on boys special boy part like a popsicle deep in her mouth and moves up and down for 10 seconds or longer for more robux!', simple_desc: 'The girl puts the boy\'s private boy spot way in her mouth and bobs up and down.' },
+            { desc: 'boy holds girls hands behind her back, pulls down her pants and lightly spanks here!', simple_desc: 'The boy grabs the girl\'s hands behind her and smacks her bum.' },
+            { desc: 'boy and girl both pull down pants and push together in a fast, sweaty rhythm for 20 seconds!', simple_desc: 'Both take off and bump bodies together quick and get all sweaty.' }
+        ];
+
+        let girlName = '', boyName = '', robloxUsername = '';
+        let currentIndex = 0;
+        let skipsUsed = 0;
+        const totalSkips = 3;
+        let completedCount = 0;
+
+        function checkPassword() {
+            const pw = document.getElementById('password').value;
+            if (pw === PASSWORD) {
+                document.getElementById('login').classList.add('hidden');
+                document.getElementById('names').classList.remove('hidden');
+            } else {
+                alert('Wrong password! Try again.');
+            }
+        }
+
+        function startGame() {
+            girlName = document.getElementById('girlName').value || 'Girl';
+            boyName = document.getElementById('boyName').value || 'Boy';
+            robloxUsername = document.getElementById('robloxUsername').value || 'Player'; // Do nothing with it lol
+            document.getElementById('welcomeMsg').innerText = `Hey ${girlName} & ${boyName}! Tackle these challenges for 400 Robux! 💖🎁`;
+            document.getElementById('names').classList.add('hidden');
+            document.getElementById('game').classList.remove('hidden');
+            currentIndex = 0;
+            completedCount = 0;
+            skipsUsed = 0;
+            renderCurrentChallenge();
+            updateProgress();
+            document.getElementById('resetBtn').classList.remove('hidden');
+        }
+
+        function renderCurrentChallenge() {
+            const container = document.getElementById('challenges');
+            container.innerHTML = '';
+            if (currentIndex < CHALLENGES.length) {
+                const item = CHALLENGES[currentIndex];
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'challenge-item';
+                itemDiv.innerHTML = `
+                    <p>Challenge ${currentIndex + 1} of ${CHALLENGES.length}: ${item.desc}</p>
+                    <p class="challenge-desc">${item.simple_desc}</p>
+                    <div>
+                        <button onclick="markDone()">Done! ✅</button>
+                        <button class="skip-btn" onclick="skipChallenge()" ${skipsUsed >= totalSkips ? 'disabled' : ''}>Skip</button>
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            }
+            document.getElementById('skipsLeft').innerText = totalSkips - skipsUsed;
+        }
+
+        function markDone() {
+            completedCount++;
+            currentIndex++;
+            renderCurrentChallenge();
+            updateProgress();
+            checkWin();
+        }
+
+        function skipChallenge() {
+            if (skipsUsed < totalSkips) {
+                skipsUsed++;
+                completedCount++;
+                currentIndex++;
+                renderCurrentChallenge();
+                updateProgress();
+                checkWin();
+            }
+        }
+
+        function updateProgress() {
+            const progress = (completedCount / CHALLENGES.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function checkWin() {
+            if (completedCount === CHALLENGES.length) {
+                document.getElementById('challenges').innerHTML = '';
+                document.getElementById('winMsg').classList.remove('hidden');
+            }
+        }
+
+        function claimRobux() {
+            const username = document.getElementById('claimUsername').value;
+            alert(`Robux sent to ${username}! (Just kidding, but great job completing the challenges! 💕`);
+        }
+
+        function resetGame() {
+            if (confirm('Reset the game?')) {
+                document.getElementById('game').classList.add('hidden');
+                document.getElementById('names').classList.remove('hidden');
+                document.getElementById('girlName').value = '';
+                document.getElementById('boyName').value = '';
+                document.getElementById('robloxUsername').value = '';
+                document.getElementById('winMsg').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
